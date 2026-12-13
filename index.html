@@ -1,412 +1,284 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Ms. Rahi - Money Manager</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    :root {
-      --bg: var(--tg-theme-bg-color, #f4f6f9);
-      --card: var(--tg-theme-secondary-bg-color, #ffffff);
-      --text: var(--tg-theme-text-color, #182230);
-      --hint: var(--tg-theme-hint-color, #6b7280);
-      --accent: var(--tg-theme-button-color, #2563eb);
-      --accent-text: var(--tg-theme-button-text-color, #ffffff);
-      --income: #16a34a;
-      --expense: #dc2626;
-      --border: rgba(0, 0, 0, 0.08);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      padding: 16px;
-      max-width: 480px;
-      margin: 0 auto;
-    }
-
-    .header {
-      margin-bottom: 16px;
-    }
-
-    .header h1 {
-      font-size: 20px;
-      font-weight: 700;
-    }
-
-    .header p {
-      font-size: 13px;
-      color: var(--hint);
-      margin-top: 2px;
-    }
-
-    .balance-card {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 16px;
-      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.18);
-    }
-
-    .balance-label {
-      font-size: 13px;
-      opacity: 0.9;
-    }
-
-    .balance-amount {
-      font-size: 32px;
-      font-weight: 800;
-      margin: 6px 0 14px;
-    }
-
-    .summary-row {
-      display: flex;
-      gap: 12px;
-    }
-
-    .summary-box {
-      flex: 1;
-      background: rgba(255, 255, 255, 0.14);
-      padding: 10px 12px;
-      border-radius: 12px;
-    }
-
-    .summary-box span {
-      display: block;
-      font-size: 11px;
-      opacity: 0.9;
-    }
-
-    .summary-box strong {
-      font-size: 15px;
-      font-weight: 700;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-
-    .card h2 {
-      font-size: 15px;
-      margin-bottom: 12px;
-    }
-
-    .type-toggle {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .type-btn {
-      flex: 1;
-      padding: 10px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: transparent;
-      color: var(--text);
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .type-btn.active-expense {
-      background: rgba(220, 38, 38, 0.12);
-      border-color: var(--expense);
-      color: var(--expense);
-    }
-
-    .type-btn.active-income {
-      background: rgba(22, 163, 74, 0.12);
-      border-color: var(--income);
-      color: var(--income);
-    }
-
-    .input-group {
-      margin-bottom: 10px;
-    }
-
-    input, select {
-      width: 100%;
-      padding: 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 14px;
-      outline: none;
-    }
-
-    .submit-btn {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 12px;
-      background: var(--accent);
-      color: var(--accent-text);
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 4px;
-    }
-
-    .list-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-
-    .clear-btn {
-      background: none;
-      border: none;
-      color: var(--expense);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .tx-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .tx-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .tx-item:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-
-    .tx-title {
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    .tx-meta {
-      font-size: 12px;
-      color: var(--hint);
-      margin-top: 2px;
-    }
-
-    .tx-right {
-      text-align: right;
-    }
-
-    .tx-amount {
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .income-text {
-      color: var(--income);
-    }
-
-    .expense-text {
-      color: var(--expense);
-    }
-
-    .del-btn {
-      background: none;
-      border: none;
-      color: var(--hint);
-      font-size: 11px;
-      cursor: pointer;
-      margin-top: 2px;
-    }
-
-    .empty-state {
-      text-align: center;
-      color: var(--hint);
-      font-size: 13px;
-      padding: 16px 0;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rahi Wallet</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg0:#eef4f3;--card0:#fff;--text0:#102a2c;--hint0:#5d7375;--accent:#0f766e;--gold:#f6b73c;--in:#15803d;--out:#c2362b;
+--bg:var(--tg-theme-secondary-bg-color,var(--bg0));--card:var(--tg-theme-bg-color,var(--card0));--text:var(--tg-theme-text-color,var(--text0));--hint:var(--tg-theme-hint-color,var(--hint0))}
+@media(prefers-color-scheme:dark){:root{--bg0:#0c1718;--card0:#152426;--text0:#e9f4f2;--hint0:#8fa9a9;--in:#4ade80;--out:#ff8278}}
+body.dark{--in:#4ade80;--out:#ff8278}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,sans-serif;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+main{max-width:560px;margin:auto;padding:14px}
+header{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+h1{font-size:22px;margin:0;letter-spacing:-.4px}h2{font-size:16px;margin:0 0 10px}
+small,.hint{color:var(--hint);font-size:12px}
+section{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px}
+.hero{background:linear-gradient(140deg,#0b4f55,#0f766e);color:#fff;border-bottom:5px solid var(--gold)}
+.big{font-size:34px;font-weight:800;margin:2px 0 12px;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two>div{min-width:0;overflow-wrap:anywhere}
+.stat{background:#ffffff1f;border-radius:12px;padding:10px}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.bar{height:9px;background:#8884;border-radius:9px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--accent)}
+input,select,button,textarea{font:inherit;color:var(--text);background:var(--bg);border:1px solid #8884;border-radius:11px;padding:10px;width:100%;min-width:0}
+button{cursor:pointer;font-weight:600}
+.primary{background:var(--accent);color:var(--tg-theme-button-text-color,#fff);border:0}
+.auto{width:auto;padding:7px 12px}
+label{display:block;font-size:12px;color:var(--hint);margin:8px 0 3px}
+.pills{display:flex;gap:6px;margin:8px 0}.pills button{border-radius:30px;padding:7px}
+.pills .on{background:var(--accent);color:#fff}
+.item{border-top:1px solid #8883;padding:10px 0;overflow-wrap:anywhere}
+.in{color:var(--in)}.out{color:var(--out)}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:auto;border-radius:30px;padding:14px 22px;box-shadow:0 8px 22px #0006}
+dialog{background:var(--card);color:var(--text);border:0;border-radius:20px;width:min(94vw,440px);max-height:90vh;padding:18px}
+dialog::backdrop{background:#000a}
+.hidden{display:none}
+body[data-theme=light]{color-scheme:light;--bg:#eef4f3;--card:#fff;--text:#102a2c;--hint:#5d7375;--accent:#0f766e;--on:#fff;--in:#15803d;--out:#c2362b}
+body[data-theme=dark]{color-scheme:dark;--bg:#0c1718;--card:#152426;--text:#e9f4f2;--hint:#8fa9a9;--accent:#0f766e;--on:#fff;--in:#4ade80;--out:#ff8278}
+body[data-theme=bw]{color-scheme:light;--bg:#fff;--card:#fff;--text:#000;--hint:#444;--accent:#000;--on:#fff;--in:#000;--out:#000}
+body[data-theme=bw] :is(main,nav,dialog,.toast){filter:grayscale(1)}
+body[data-theme=bw] section{border:1.5px solid #000}
+body[data-theme=bw] .hero{background:#000}
+body[data-theme] .primary,body[data-theme] .pills .on,.themes .on{color:var(--on,#fff)}
+button,input,select{min-height:44px}
+button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;background:var(--card);border-top:1px solid #8884;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+nav button{border:0;background:none;font-size:12px;padding:6px}
+nav .on{background:#8883}
+nav #add{background:var(--accent);color:var(--on,#fff);font-size:15px}
+main>[data-tab]{display:none}main>[data-tab].show{display:block}
+summary{cursor:pointer;padding:10px 0 4px;font-weight:600}
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:8px}.themes .on,.seg .on{background:var(--accent);color:var(--on,#fff)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+dialog{margin:auto auto 0;width:100%;max-width:560px;border-radius:24px 24px 0 0}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--text);color:var(--card);padding:10px 18px;border-radius:30px;white-space:nowrap}
+.toast:empty{display:none}
+.thumb{width:64px;height:64px;object-fit:cover;border-radius:12px;margin:6px 0;cursor:pointer;display:block}
+#preview,#full{max-width:100%;max-height:180px;border-radius:12px;display:block;margin:8px auto}#full{max-height:65vh}
+#preview:not([src]){display:none}
+</style>
 </head>
 <body>
-  <div class="header">
-    <h1>Ms. Rahi - Money Manager</h1>
-    <p id="welcomeText">Track your daily income and expenses</p>
-  </div>
+<main>
+<header>
+<svg width="58" height="58" viewBox="0 0 64 64" role="img" aria-label="Rahi Wallet logo">
+<rect width="64" height="64" rx="18" fill="#0b4f55"/>
+<circle cx="47" cy="17" r="10" fill="#f6b73c"/>
+<path d="M17 53V17h15c15 0 15 19 0 19H19M31 36l16 17" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M47 12v10M43 17h8" stroke="#0b4f55" stroke-width="2.5"/>
+</svg>
+<div><h1>Rahi Wallet</h1><small>by Ms. Rahi ✨ Know where your money goes</small></div>
+</header>
 
-  <div class="balance-card">
-    <div class="balance-label">Current Balance</div>
-    <div class="balance-amount" id="balance">PKR 0</div>
-    <div class="summary-row">
-      <div class="summary-box">
-        <span>Total Income</span>
-        <strong id="totalIncome">PKR 0</strong>
-      </div>
-      <div class="summary-box">
-        <span>Total Expense</span>
-        <strong id="totalExpense">PKR 0</strong>
-      </div>
-    </div>
-  </div>
+<section class="hero show" data-tab="home">
+<div class="row"><span>💰 Current balance</span><button id="eye" class="auto" style="background:#ffffff1f;border:0;color:#fff"></button></div><div class="big" id="bal"></div>
+<div class="two"><div class="stat">📈 Total income<br><b id="inc"></b></div><div class="stat">📉 Total expense<br><b id="exp"></b></div></div>
+</section>
 
-  <div class="card">
-    <h2>Add Transaction</h2>
-    <div class="type-toggle">
-      <button type="button" id="btnExpense" class="type-btn active-expense" onclick="setType('expense')">- Expense</button>
-      <button type="button" id="btnIncome" class="type-btn" onclick="setType('income')">+ Income</button>
-    </div>
+<section class="show" data-tab="home">
+<div class="row"><h2>🎯 Monthly budget</h2><input type="month" id="month" class="auto" aria-label="Budget month"></div>
+<div class="bar"><i id="bbar"></i></div><div id="btext"></div>
+<details><summary>✏️ Set budget</summary><label for="budget">Budget in PKR (applies to every month)</label>
+<div class="row"><input id="budget" type="number" min="0" step="any" inputmode="decimal"><button class="auto primary" id="saveBudget">Save</button></div></details>
+</section>
 
-    <form id="txForm">
-      <div class="input-group">
-        <input type="number" id="amount" placeholder="Amount (e.g. 500)" min="1" step="any" required />
-      </div>
-      <div class="input-group">
-        <input type="text" id="note" placeholder="Title or note (e.g. Lunch, Salary)" required />
-      </div>
-      <div class="input-group">
-        <select id="category">
-          <option value="Food">Food</option>
-          <option value="Transport">Transport</option>
-          <option value="Bills">Bills & Recharge</option>
-          <option value="Shopping">Shopping</option>
-          <option value="Salary">Salary / Business</option>
-          <option value="Other">Other</option>
-        </select>
-      </div>
-      <button type="submit" class="submit-btn">Save Entry</button>
-    </form>
-  </div>
+<section class="show" data-tab="home"><h2>💡 Insights</h2><div id="insights"></div></section>
+<section class="show" data-tab="home"><h2>📊 Spending by category</h2><div id="breakdown"></div></section>
 
-  <div class="card">
-    <div class="list-header">
-      <h2>Recent History</h2>
-      <button type="button" class="clear-btn" onclick="clearAll()">Clear All</button>
-    </div>
-    <ul id="txList" class="tx-list"></ul>
-    <div id="emptyState" class="empty-state">No entries yet. Add your first transaction above.</div>
-  </div>
+<section data-tab="history">
+<h2>🧾 History</h2>
+<input id="search" type="search" placeholder="🔍 Search note or category">
+<div class="pills" id="pills"><button class="on" data-f="all">All</button><button data-f="expense">Expense</button><button data-f="income">Income</button></div>
+<select id="catFilter" aria-label="Category filter"></select>
+<div id="list"></div>
+</section>
 
-  <script>
-    const tg = window.Telegram && window.Telegram.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-      const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
-      if (user && user.first_name) {
-        document.getElementById("welcomeText").textContent = "Welcome, " + user.first_name + "!";
-      }
-    }
+<section data-tab="settings"><h2>🎨 Appearance</h2><div class="themes" id="themes"><button data-th="auto">📱 Auto</button><button data-th="light">☀️ Light</button><button data-th="dark">🌙 Dark</button><button data-th="bw">◐ Black and white</button></div></section>
+<section data-tab="settings">
+<h2>🔐 Backup</h2>
+<div class="two"><button id="csv">📄 Export CSV</button><button id="json">📦 Export JSON</button></div>
+<p><button id="importBtn">📥 Import JSON</button></p>
+<input type="file" id="file" accept=".json,application/json" class="hidden">
+<small id="status">Loading…</small>
+</section>
+</main>
+<nav id="nav"><button class="on" data-go="home">🏠<br>Home</button><button data-go="history">🧾<br>History</button><button id="add" disabled>➕ Add</button><button data-go="settings">⚙️<br>Settings</button></nav>
+<div class="toast" id="toast" role="status"></div>
 
-    let currentType = "expense";
-    let transactions = JSON.parse(localStorage.getItem("rahi_money_tx") || "[]");
+<dialog id="editor">
+<h2 id="formTitle"></h2>
+<form id="form">
+<div class="seg" id="seg"><button type="button" data-v="expense">💸 Expense</button><button type="button" data-v="income">💵 Income</button></div><input type="hidden" id="type">
+<label for="amount">Amount (PKR)</label><input id="amount" type="number" min="0.01" max="1000000000000" step="0.01" inputmode="decimal" required>
+<label for="note">Title or note</label><input id="note" maxlength="100" required>
+<label for="cat">Category</label><select id="cat"></select>
+<input id="custom" class="hidden" maxlength="30" placeholder="New category name">
+<label for="photo">📷 Product photo (optional)</label><input id="photo" type="file" accept="image/*">
+<img id="preview" alt="Selected product"><button type="button" id="removePhoto" class="hidden">🗑️ Remove photo</button>
+<label for="date">Date</label><input id="date" type="date" required>
+<p class="two"><button type="button" data-close>Cancel</button><button class="primary">Save</button></p>
+</form>
+</dialog>
 
-    function setType(type) {
-      currentType = type;
-      const btnExpense = document.getElementById("btnExpense");
-      const btnIncome = document.getElementById("btnIncome");
-      btnExpense.className = "type-btn" + (type === "expense" ? " active-expense" : "");
-      btnIncome.className = "type-btn" + (type === "income" ? " active-income" : "");
-    }
+<dialog id="viewer"><img id="full" alt="Product photo"><button data-close>Close</button></dialog>
 
-    function formatPKR(num) {
-      return "PKR " + Number(num).toLocaleString("en-US", { maximumFractionDigits: 2 });
-    }
+<dialog id="exporter">
+<h2>📤 Your backup</h2>
+<p class="hint">If Download does nothing inside Telegram, use Copy and paste the text into a file or your Saved Messages.</p>
+<textarea id="out" rows="8" readonly></textarea>
+<p class="two"><button id="copy">📋 Copy</button><button id="download">⬇️ Download</button></p>
+<button data-close>Close</button>
+</dialog>
 
-    function render() {
-      const list = document.getElementById("txList");
-      const emptyState = document.getElementById("emptyState");
-      list.innerHTML = "";
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const tg=window.Telegram&&Telegram.WebApp;
+const inTg=!!(tg&&tg.initData);
+const cloud=inTg&&tg.isVersionAtLeast('6.9')?tg.CloudStorage:null;
+const KEY='rahiWallet_'+((inTg&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id)||'local');
+const DEFAULTS=['Academic','Home Expenses','Food & Dining','Transport & Fuel','Bills & Utilities','Health & Medical','Shopping & Personal','Savings & Goals','Income & Salary','Groceries','Insurance','Personal Care','Committee','Freelance & Business','Zakat & Charity','Family & Gifts','Loans & Udhaar','Entertainment & Travel','Other'];
+const ICON=['🎓','🏠','🍽️','🚗','💡','🩺','🛍️','🏦','💼','🛒','🛡️','💇','🔄','💻','🤲','👨‍👩‍👧','🤝','🎬','📌'];
+let state={t:0,budget:0,cats:[],tx:[]},filter='all',editing=null,cloudOK=false,exportName='';
 
-      let income = 0;
-      let expense = 0;
+if(tg){tg.ready();tg.expand();const th=()=>document.body.classList.toggle('dark',inTg&&tg.colorScheme==='dark');th();tg.onEvent('themeChanged',th);}
 
-      transactions.forEach((tx, index) => {
-        if (tx.type === "income") income += tx.amount;
-        else expense += tx.amount;
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+let hidden=false;try{hidden=localStorage.getItem(KEY+'_hide')==='1'}catch(e){}
+const money=n=>hidden?'PKR ••••':(n<0?'-':'')+'PKR '+Math.abs(n).toLocaleString('en-PK',{maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const sum=a=>a.reduce((s,x)=>s+Math.round(x.amount*100),0)/100;
+const cats=()=>[...new Set([...DEFAULTS,...state.cats,...state.tx.map(x=>x.cat)])];
+const icon=c=>ICON[DEFAULTS.indexOf(c)]||'🏷️';
+const ask=(m,fn)=>inTg&&tg.isVersionAtLeast('6.2')?tg.showConfirm(m,ok=>ok&&fn()):confirm(m)&&fn();
 
-        const li = document.createElement("li");
-        li.className = "tx-item";
-        li.innerHTML = `
-          <div>
-            <div class="tx-title">${escapeHtml(tx.note)}</div>
-            <div class="tx-meta">${escapeHtml(tx.category)} • ${tx.date}</div>
-          </div>
-          <div class="tx-right">
-            <div class="tx-amount ${tx.type === "income" ? "income-text" : "expense-text"}">
-              ${tx.type === "income" ? "+" : "-"}${formatPKR(tx.amount)}
-            </div>
-            <button type="button" class="del-btn" onclick="deleteTx(${index})">Delete</button>
-          </div>
-        `;
-        list.appendChild(li);
-      });
+let dbp;
+function db(){return dbp||(dbp=new Promise((res,rej)=>{const q=indexedDB.open(KEY,1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}))}
+async function store(mode,fn){const d=await db();return new Promise((res,rej)=>{const t=d.transaction('p',mode),q=fn(t.objectStore('p'));t.oncomplete=()=>res(q.result);t.onerror=t.onabort=()=>rej(t.error)})}
+const getPhoto=id=>store('readonly',o=>o.get(id)),putPhoto=(id,v)=>store('readwrite',o=>o.put(v,id)),delPhoto=id=>store('readwrite',o=>o.delete(id));
+let photo=null,busy=false;
+function preview(v){photo=v;v?$('preview').src=v:$('preview').removeAttribute('src');$('removePhoto').className=v?'':'hidden'}
+function shrink(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);
+ img.onload=()=>{const k=Math.min(1,800/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.max(1,img.width*k);c.height=Math.max(1,img.height*k);
+  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.7))};
+ img.onerror=()=>{URL.revokeObjectURL(u);rej(Error('bad image'))};img.src=u})}
 
-      document.getElementById("balance").textContent = formatPKR(income - expense);
-      document.getElementById("totalIncome").textContent = formatPKR(income);
-      document.getElementById("totalExpense").textContent = formatPKR(expense);
-      emptyState.style.display = transactions.length === 0 ? "block" : "none";
-    }
+function clean(d){
+ if(!d||!Array.isArray(d.tx))throw Error('Not a Rahi Wallet backup');
+ const tx=d.tx.map((x,i)=>{
+  const amount=Number(x.amount);
+  if(!(amount>0&&amount<=1e12)||!/^\d{4}-\d{2}-\d{2}$/.test(x.date)||!['income','expense'].includes(x.type))throw Error('Invalid entry '+(i+1));
+  return{id:String(x.id||Date.now()+'-'+i),type:x.type,amount,date:x.date,note:String(x.note||'').slice(0,100),cat:String(x.cat||'Other').slice(0,30),img:!!x.img};
+ });
+ return{t:Number(d.t)||0,budget:Math.max(0,Number(d.budget)||0),cats:(Array.isArray(d.cats)?d.cats:[]).map(c=>String(c).slice(0,30)),tx};
+}
 
-    function escapeHtml(str) {
-      const div = document.createElement("div");
-      div.textContent = str;
-      return div.innerHTML;
-    }
+const cs=(method,...args)=>new Promise((res,rej)=>{
+ const timer=setTimeout(()=>rej(Error('timeout')),8000);
+ cloud[method](...args,(e,v)=>{clearTimeout(timer);e?rej(Error(e)):res(v)});
+});
+async function cloudLoad(){
+ const meta=await cs('getItem','meta');
+ if(!meta)return null;
+ const m=JSON.parse(meta),keys=Array.from({length:m.n},(_,i)=>'d'+m.g+'_'+i);
+ const v=await cs('getItems',keys);
+ return clean(JSON.parse(keys.map(k=>v[k]).join('')));
+}
+let queue=Promise.resolve();
+function cloudSave(){
+ const text=JSON.stringify(state),g=Date.now();
+ queue=queue.then(async()=>{
+  const parts=text.match(/[\s\S]{1,4000}/g);
+  for(let i=0;i<parts.length;i++)await cs('setItem','d'+g+'_'+i,parts[i]);
+  await cs('setItem','meta',JSON.stringify({g,n:parts.length}));
+  const old=(await cs('getKeys')).filter(k=>/^d\d+_/.test(k)&&!k.startsWith('d'+g+'_'));
+  if(old.length)await cs('removeItems',old);
+  status('☁️ Saved to Telegram Cloud');
+ }).catch(()=>status('⚠️ Cloud save failed. Export a JSON backup.'));
+}
+const status=m=>$('status').textContent=m;
+function save(){
+ state.t=Date.now();
+ let local=true;
+ try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){local=false}
+ status(local?'📱 Saved on this device':'⚠️ Could not save on this device');
+ if(cloudOK)cloudSave();
+ render();
+}
 
-    document.getElementById("txForm").addEventListener("submit", function (e) {
-      e.preventDefault();
-      const amount = parseFloat(document.getElementById("amount").value);
-      const note = document.getElementById("note").value.trim();
-      const category = document.getElementById("category").value;
+function render(){
+ const inc=sum(state.tx.filter(x=>x.type==='income')),exp=sum(state.tx.filter(x=>x.type==='expense'));
+ $('bal').textContent=money(Math.round((inc-exp)*100)/100);
+ $('inc').textContent=money(inc);$('exp').textContent=money(exp);
+ const spent=state.tx.filter(x=>x.type==='expense'&&x.date.startsWith($('month').value));
+ const total=sum(spent),b=state.budget,left=Math.round((b-total)*100)/100;
+ $('bbar').style.width=(b?Math.min(100,total/b*100):0)+'%';
+ $('bbar').style.background=b&&left<0?'var(--out)':'var(--accent)';
+ $('btext').textContent=!b?'Spent '+money(total)+'. Set a budget below.':(left<0?'🚨 Exceeded by '+money(-left):'✅ '+money(left)+' remaining')+' ('+money(total)+' of '+money(b)+')';
+ $('breakdown').innerHTML=cats().map(c=>[c,sum(spent.filter(x=>x.cat===c))]).filter(a=>a[1]).sort((a,b)=>b[1]-a[1]).map(([c,v])=>{
+  const p=total?v/total*100:0;
+  return `<div class="row"><span>${icon(c)} ${esc(c)}</span><b>${money(v)}</b></div><div class="bar"><i style="width:${p}%"></i></div><small>${p.toFixed(1)}% of this month's expenses</small>`;
+ }).join('')||'<p class="hint">No expenses this month. Tap ➕ Add to record one.</p>';
+ insights(spent,total,b,left);
+ $('eye').textContent=hidden?'👁️ Show':'🙈 Hide';
+ const chosen=$('catFilter').value;
+ $('catFilter').innerHTML='<option value="">All categories</option>'+cats().map(c=>`<option>${esc(c)}</option>`).join('');
+ $('catFilter').value=chosen;
+ const q=$('search').value.trim().toLowerCase();
+ const rows=state.tx.filter(x=>(filter==='all'||x.type===filter)&&(!$('catFilter').value||x.cat===$('catFilter').value)&&(x.note+' '+x.cat).toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date));
+ $('list').innerHTML=rows.map(x=>`<div class="item"><div class="row"><b>${icon(x.cat)} ${esc(x.note)}</b><b class="${x.type==='income'?'in':'out'}">${x.type==='income'?'+':'-'}${money(x.amount)}</b></div>${x.img?`<img class="thumb" data-img="${esc(x.id)}" alt="Product photo">`:''}<div class="row"><small>${esc(x.cat)}, ${x.date}</small><span><button class="auto" data-again="${esc(x.id)}" aria-label="Repeat">🔁</button> <button class="auto" data-edit="${esc(x.id)}" aria-label="Edit">✏️</button> <button class="auto" data-del="${esc(x.id)}" aria-label="Delete">🗑️</button></span></div></div>`).join('')||'<p class="hint">No entries here yet. Tap Add or change your filters.</p>';
+ $('list').querySelectorAll('[data-img]').forEach(async el=>{let v;try{v=await getPhoto(el.dataset.img)}catch(e){}
+  if(v)el.src=v;else el.replaceWith('📷 Photo is not on this device')});
+}
 
-      if (!amount || amount <= 0 || !note) return;
+function insights(spent,total,budget,left){
+ const m=$('month').value;if(!m){$('insights').textContent='Choose a month to see insights.';return}
+ const [y,mo]=m.split('-').map(Number),now=today(),current=now.startsWith(m),lines=[];
+ const d=new Date(y,mo-2,1),prev=d.getFullYear()+'-'+pad(d.getMonth()+1),day=current?Number(now.slice(8)):31;
+ const upto=a=>sum(a.filter(x=>Number(x.date.slice(8))<=day));
+ const before=upto(state.tx.filter(x=>x.type==='expense'&&x.date.startsWith(prev))),diff=upto(spent)-before;
+ if(before)lines.push((diff>0?'📈 Spending is up ':'📉 Spending is down ')+Math.abs(diff/before*100).toFixed(0)+'% compared with '+(current?'the same days last month':'the month before'));
+ if(current&&budget&&left>0){const days=new Date(y,mo,0).getDate()-day+1;lines.push('🗓️ You can spend about '+money(Math.floor(left/days))+' per day for '+days+' days, including today')}
+ if(total){const top=cats().map(c=>[c,sum(spent.filter(x=>x.cat===c))]).sort((a,b)=>b[1]-a[1])[0];lines.push('🏆 Biggest expense category: '+top[0])}
+ $('insights').innerHTML=lines.map(l=>'<p>'+esc(l)+'</p>').join('')||'<p class="hint">Add a few expenses to see insights.</p>';
+}
+$('eye').onclick=()=>{hidden=!hidden;try{localStorage.setItem(KEY+'_hide',hidden?'1':'0')}catch(e){}render()};
 
-      const today = new Date().toLocaleDateString("en-GB", {
-        day: "2-digit",
-        month: "short"
-      });
+function openForm(x){
+ editing=x?x.id:null;removed=false;$('form').reset();
+ $('formTitle').textContent=x?'✏️ Edit entry':'➕ New entry';
+ $('cat').innerHTML=cats().map(c=>`<option>${esc(c)}</option>`).join('')+'<option value="__new">➕ Add custom category</option>';
+ $('custom').className='hidden';$('custom').required=false;
+ preview(null);busy=false;
+ if(x&&x.img)getPhoto(x.id).then(v=>{if(v&&editing===x.id&&!photo&&!busy)preview(v)}).catch(()=>{});
+ $('date').value=today();seg(x?x.type:'expense');
+ if(x)['amount','note','cat','date'].forEach(k=>$(k).value=x[k]);
+ $('editor').showModal();
+}
+$('add').onclick=()=>openForm();
+$('cat').onchange=()=>{const n=$('cat').value==='__new';$('custom').className=n?'':'hidden';$('custom').required=n};
+const seg=v=>{$('type').value=v;[...$('seg').children].forEach(b=>b.classList.toggle('on',b.dataset.v===v))};
+$('seg').onclick=e=>{const v=e.target.dataset.v;if(!v)return;seg(v);if($('cat').value!=='__new')$('cat').value=$('type').value==='income'?'Income & Salary':'Academic'};
 
-      transactions.unshift({
-        type: currentType,
-        amount: amount,
-        note: note,
-        category: category,
-        date: today
-      });
-
-      localStorage.setItem("rahi_money_tx", JSON.stringify(transactions));
-      document.getElementById("txForm").reset();
-      render();
-    });
-
-    function deleteTx(index) {
-      transactions.splice(index, 1);
-      localStorage.setItem("rahi_money_tx", JSON.stringify(transactions));
-      render();
-    }
-
-    function clearAll() {
-      if (transactions.length === 0) return;
-      transactions = [];
-      localStorage.setItem("rahi_money_tx", JSON.stringify(transactions));
-      render();
-    }
-
-    render();
-  </script>
-</body>
-</html>
+let removed=false;
+$('photo').onchange=async()=>{const f=$('photo').files[0];if(!f)return;busy=true;
+ try{preview(await shrink(f));removed=false}catch(e){toast('⚠️ Could not read this image');$('photo').value=''}busy=false};
+$('removePhoto').onclick=()=>{preview(null);removed=true;$('photo').value=''};
+$('form').onsubmit=async e=>{
+ e.preventDefault();
+ let cat=$('cat').value;
+ if(cat==='__new'){cat=$('custom').value.trim();if(!cat||cat==='__new')return;cat=cats().find(c=>c.toLowerCase()===cat.toLowerCase())||cat;if(!cats().includes(cat))state.cats.push(cat);}
+ const note=$('note').value.trim();if(!note||busy)return;
+ const x={id:editing||Date.now().toString(36)+Math.random().toString(36).slice(2,6),type:$('type').value,amount:Math.round($('amount').value*100)/100,note,cat,date:$('date').value};
+ const old=state.tx.find(t=>t.id===x.id);x.img=!removed&&!!(old&&old.img);
+ let failed=false;busy=true;
+ try{if(photo){await putPhoto(x.id,photo);x.img=true}else if(removed)await delPhoto(x.id)}catch(err){failed=true}
+ busy=false;
+ const i=state.tx.findIndex(t=>t.id===x.
