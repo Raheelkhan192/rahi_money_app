@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ms. Rahi - Money Manager</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #f4f6f9);
+      --card: var(--tg-theme-secondary-bg-color, #ffffff);
+      --text: var(--tg-theme-text-color, #182230);
+      --hint: var(--tg-theme-hint-color, #6b7280);
+      --accent: var(--tg-theme-button-color, #2563eb);
+      --accent-text: var(--tg-theme-button-text-color, #ffffff);
+      --income: #16a34a;
+      --expense: #dc2626;
+      --border: rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .header {
+      margin-bottom: 16px;
+    }
+
+    .header h1 {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .header p {
+      font-size: 13px;
+      color: var(--hint);
+      margin-top: 2px;
+    }
+
+    .balance-card {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.18);
+    }
+
+    .balance-label {
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    .balance-amount {
+      font-size: 32px;
+      font-weight: 800;
+      margin: 6px 0 14px;
+    }
+
+    .summary-row {
+      display: flex;
+      gap: 12px;
+    }
+
+    .summary-box {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 10px 12px;
+      border-radius: 12px;
+    }
+
+    .summary-box span {
+      display: block;
+      font-size: 11px;
+      opacity: 0.9;
+    }
+
+    .summary-box strong {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      font-size: 15px;
+      margin-bottom: 12px;
+    }
+
+    .type-toggle {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .type-btn {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .type-btn.active-expense {
+      background: rgba(220, 38, 38, 0.12);
+      border-color: var(--expense);
+      color: var(--expense);
+    }
+
+    .type-btn.active-income {
+      background: rgba(22, 163, 74, 0.12);
+      border-color: var(--income);
+      color: var(--income);
+    }
+
+    .input-group {
+      margin-bottom: 10px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .clear-btn {
+      background: none;
+      border: none;
+      color: var(--expense);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tx-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tx-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .tx-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .tx-meta {
+      font-size: 12px;
+      color: var(--hint);
+      margin-top: 2px;
+    }
+
+    .tx-right {
+      text-align: right;
+    }
+
+    .tx-amount {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .income-text {
+      color: var(--income);
+    }
+
+    .expense-text {
+      color: var(--expense);
+    }
+
+    .del-btn {
+      background: none;
+      border: none;
+      color: var(--hint);
+      font-size: 11px;
+      cursor: pointer;
+      margin-top: 2px;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--hint);
+      font-size: 13px;
+      padding: 16px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Ms. Rahi - Money Manager</h1>
+    <p id="welcomeText">Track your daily income and expenses</p>
+  </div>
+
+  <div class="balance-card">
+    <div class="balance-label">Current Balance</div>
+    <div class="balance-amount" id="balance">PKR 0</div>
+    <div class="summary-row">
+      <div class="summary-box">
+        <span>Total Income</span>
+        <strong id="totalIncome">PKR 0</strong>
+      </div>
+      <div class="summary-box">
+        <span>Total Expense</span>
+        <strong id="totalExpense">PKR 0</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Add Transaction</h2>
+    <div class="type-toggle">
+      <button type="button" id="btnExpense" class="type-btn active-expense" onclick="setType('expense')">- Expense</button>
+      <button type="button" id="btnIncome" class="type-btn" onclick="setType('income')">+ Income</button>
+    </div>
+
+    <form id="txForm">
+      <div class="input-group">
+        <input type="number" id="amount" placeholder="Amount (e.g. 500)" min="1" step="any" required />
+      </div>
+      <div class="input-group">
+        <input type="text" id="note" placeholder="Title or note (e.g. Lunch, Salary)" required />
+      </div>
+      <div class="input-group">
+        <select id="category">
+          <option value="Food">Food</option>
+          <option value="Transport">Transport</option>
+          <option value="Bills">Bills & Recharge</option>
+          <option value="Shopping">Shopping</option>
+          <option value="Salary">Salary / Business</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <button type="submit" class="submit-btn">Save Entry</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="list-header">
+      <h2>Recent History</h2>
+      <button type="button" class="clear-btn" onclick="clearAll()">Clear All</button>
+    </div>
+    <ul id="txList" class="tx-list"></ul>
+    <div id="emptyState" class="empty-state">No entries yet. Add your first transaction above.</div>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (user && user.first_name) {
+        document.getElementById("welcomeText").textContent = "Welcome, " + user.first_name + "!";
+      }
+    }
+
+    let currentType = "expense";
+    let transactions = JSON.parse(localStorage.getItem("rahi_money_tx") || "[]");
+
+    function setType(type) {
+      currentType = type;
+      const btnExpense = document.getElementById("btnExpense");
+      const btnIncome = document.getElementById("btnIncome");
+      btnExpense.className = "type-btn" + (type === "expense" ? " active-expense" : "");
+      btnIncome.className = "type-btn" + (type === "income" ? " active-income" : "");
+    }
+
+    function formatPKR(num) {
+      return "PKR " + Number(num).toLocaleString("en-US", { maximumFractionDigits: 2 });
+    }
+
+    function render() {
+      const list = document.getElementById("txList");
+      const emptyState = document.getElementById("emptyState");
+      list.innerHTML = "";
+
+      let income = 0;
+      let expense = 0;
+
+      transactions.forEach((tx, index) => {
+        if (tx.type === "income") income += tx.amount;
+        else expense += tx.amount;
+
+        const li = document.createElement("li");
+        li.className = "tx-item";
+        li.innerHTML = `
+          <div>
+            <div class="tx-title">${escapeHtml(tx.note)}</div>
+            <div class="tx-meta">${escapeHtml(tx.category)} • ${tx.date}</div>
+          </div>
+          <div class="tx-right">
+            <div class="tx-amount ${tx.type === "income" ? "income-text" : "expense-text"}">
+              ${tx.type === "income" ? "+" : "-"}${formatPKR(tx.amount)}
+            </div>
+            <button type="button" class="del-btn" onclick="deleteTx(${index})">Delete</button>
+          </div>
+        `;
+        list.appendChild(li);
+      });
+
+      document.getElementById("balance").textContent = formatPKR(income - expense);
+      document.getElementById("totalIncome").textContent = formatPKR(income);
+      document.getElementById("totalExpense").textContent = formatPKR(expense);
+      emptyState.style.display = transactions.length === 0 ? "block" : "none";
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    document.getElementById("txForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const amount = parseFloat(document.getElementById("amount").value);
+      const note = document.getElementById("note").value.trim();
+      const category = document.getElementById("category").value;
+
+      if (!amount || amount <= 0 || !note) return;
+
+      const today = new Date().toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short"
+      });
+
+      transactions.unshift({
+        type: currentType,
+        amount: amount,
+        note: note,
+        category: category,
+        date: today
+      });
+
+      localStorage.setItem("rahi_money_tx", JSON.stringify(transactions));
+      document.getElementById("txForm").reset();
+      render();
+    });
+
+    function deleteTx(index) {
+      transactions.splice(index, 1);
+      localStorage.setItem("rahi_money_tx", JSON.stringify(transactions));
+      render();
+    }
+
+    function clearAll() {
+      if (transactions.length === 0) return;
+      transactions = [];
+      localStorage.setItem("rahi_money_tx", JSON.stringify(transactions));
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
